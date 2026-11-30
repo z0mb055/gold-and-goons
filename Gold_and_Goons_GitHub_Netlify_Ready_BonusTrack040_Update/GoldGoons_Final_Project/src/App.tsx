@@ -1491,7 +1491,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "When played, discard a card.",
     "flavor": "\"Nyam nyam nyam, chartae ventri meo bonae sunt!\"",
-    "imagePath": "/cards/090.webp",
+    "imagePath": "/cards/080.webp",
     "deckArtPath": "/deck-art/080.webp"
   },
   {
@@ -1508,7 +1508,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Equip a Goon: -1/-0 and Sluggish.",
     "flavor": "Its heavy and tingling, like being bloated. Being bloated with slate shackles reducing your gravity.",
-    "imagePath": "/cards/080.webp",
+    "imagePath": "/cards/081.webp",
     "deckArtPath": "/deck-art/081.webp"
   },
   {
@@ -1610,7 +1610,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Enemy faced-down cards are now face-up.  Upgrade(3): When played, destroy a faced-down card.",
     "flavor": "You cannot hide. Not from the Speculator.",
-    "imagePath": "/cards/081.webp",
+    "imagePath": "/cards/087.webp",
     "deckArtPath": "/deck-art/087.webp"
   },
   {
@@ -1627,7 +1627,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "When played, create a 0/3 Tabula Rasa token in both adjacent lanes this column. Pay(1): Sacrifice a Tabula Rasa token to draw a card.",
     "flavor": "She reshapes the terrane with Tabula Rasa, then sacrifices what was built to draw upon deeper arcane truths.",
-    "imagePath": "/cards/087.webp",
+    "imagePath": "/cards/088.webp",
     "deckArtPath": "/deck-art/088.webp"
   },
   {
