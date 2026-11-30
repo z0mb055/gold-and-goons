@@ -1814,8 +1814,8 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Everlasting. When played, Dredge three Goons. They cost (0) and have Everlasting. If they cost (6) or more, they cost (4) less instead.",
     "flavor": "\"Clothes are temporary, but regenerating light is eternal. Besides, the clouds do all the heavy lifting.\"",
-    "imagePath": "/cards/100.webp",
-    "deckArtPath": "/deck-art/100.webp"
+    "imagePath": "/cards/099.webp",
+    "deckArtPath": "/deck-art/099.webp"
   },
   {
     "id": "gg-card-101",
@@ -2356,7 +2356,7 @@ const OFFICIAL_CARDS = [
     "power": 1,
     "health": 5,
     "durability": null,
-    "ability": "Revenge, Boned. When a friendly Revenge takes damage, it gets +1/+0.",
+    "ability": "Revenge, Boned. When a friendly Revenge unit is damaged, they get +1/+0.",
     "flavor": "He simply amplifies the inner rage of his soldiers. I mean, we all would naturally get angry if we got hurt, right??",
     "imagePath": "/cards/131.webp",
     "deckArtPath": "/deck-art/131.webp"
@@ -2613,8 +2613,8 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Avian. When played, draw a card.",
     "flavor": "Here, you dropped this.",
-    "imagePath": "/cards/147.webp",
-    "deckArtPath": "/deck-art/147.webp"
+    "imagePath": "/cards/146.webp",
+    "deckArtPath": "/deck-art/146.webp"
   },
   {
     "id": "gg-card-148",
