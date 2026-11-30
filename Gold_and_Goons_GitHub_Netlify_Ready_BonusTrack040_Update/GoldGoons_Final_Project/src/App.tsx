@@ -1661,7 +1661,7 @@ const OFFICIAL_CARDS = [
     "durability": 3,
     "ability": "Trip: Deal 1 damage to the triggering unit. Its owner gains (1).",
     "flavor": "A subterranean snare that crushes footsteps, leaving trespassers stunned and robbed of their momentum. Kind of like a bad day with the wife.",
-    "imagePath": "/cards/091.webp",
+    "imagePath": "/cards/090.webp",
     "deckArtPath": "/deck-art/090.webp"
   },
   {
@@ -1814,7 +1814,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Everlasting. When played, Dredge three Goons. They cost (0) and have Everlasting. If they cost (6) or more, they cost (4) less instead.",
     "flavor": "\"Clothes are temporary, but regenerating light is eternal. Besides, the clouds do all the heavy lifting.\"",
-    "imagePath": "/cards/100.webp",
+    "imagePath": "/cards/099.webp",
     "deckArtPath": "/deck-art/099.webp"
   },
   {
@@ -2613,7 +2613,7 @@ const OFFICIAL_CARDS = [
     "durability": null,
     "ability": "Avian. When played, draw a card.",
     "flavor": "Here, you dropped this.",
-    "imagePath": "/cards/147.webp",
+    "imagePath": "/cards/146.webp",
     "deckArtPath": "/deck-art/146.webp"
   },
   {
