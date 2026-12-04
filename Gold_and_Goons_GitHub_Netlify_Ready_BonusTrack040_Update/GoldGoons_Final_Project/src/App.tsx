@@ -3782,7 +3782,7 @@ export default function App() {
     });
   };
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => typeof window === 'undefined' ? true : window.innerWidth >= 1024);
   const [showDecksDrawer, setShowDecksDrawer] = useState(false);
   const [inspectedCard, setInspectedCard] = useState(null);
   useEffect(() => {
@@ -3810,6 +3810,7 @@ export default function App() {
   const [newCounterName, setNewCounterName] = useState('');
   const [newCounterIcon, setNewCounterIcon] = useState('diamond');
   const [showTurnModal, setShowTurnModal] = useState(false);
+  const [playerToRemove, setPlayerToRemove] = useState(null);
 
   // Import/Export Form State
   const [importCode, setImportCode] = useState('');
@@ -4007,6 +4008,15 @@ export default function App() {
       counts[tribe] = (counts[tribe] || 0) + qty;
     });
     return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [deckOverviewCards]);
+
+  const deckTypeBalance = useMemo(() => {
+    const types = ['Goon', 'Tower', 'Trick', 'Trap', 'Trinket'];
+    const counts = Object.fromEntries(types.map((type) => [type, 0]));
+    deckOverviewCards.forEach(({ card, qty }) => {
+      if (Object.prototype.hasOwnProperty.call(counts, card.type)) counts[card.type] += qty;
+    });
+    return types.map((type) => [type, counts[type]]);
   }, [deckOverviewCards]);
 
   const deckFactions = useMemo(() => {
@@ -4217,6 +4227,12 @@ export default function App() {
       ...prev,
       players: prev.players.map((p) => (p.id === playerId ? { ...p, name } : p))
     }));
+  };
+
+  const removeMatchPlayer = (playerId) => {
+    setMatchState((prev) => prev.players.length <= 2 ? prev : ({ ...prev, players: prev.players.filter((player) => player.id !== playerId) }));
+    if (activeCounterPlayerId === playerId) setActiveCounterPlayerId(null);
+    setPlayerToRemove(null);
   };
 
   const advanceTurn = (grantYieldToAll = true) => {
@@ -4529,13 +4545,13 @@ export default function App() {
                     </button>;
                   })}
                 </div>
-                {selectedTribeInfo && <div className="mt-6 overflow-hidden rounded-3xl border border-red-500/40 bg-zinc-950 shadow-[0_20px_80px_rgba(127,29,29,.18)] animate-in fade-in slide-in-from-bottom-3 duration-300">
-                  <div className="relative border-b border-red-900/50 bg-[radial-gradient(ellipse_at_85%_15%,rgba(220,38,38,.22),transparent_45%),linear-gradient(110deg,#21090d,#09090b_70%)] p-5 sm:p-8"><button type="button" onClick={() => setSelectedGuideTribe(null)} className="absolute right-4 top-4 rounded-lg border border-zinc-700 bg-zinc-900/80 px-3 py-2 text-xs font-black text-zinc-300 hover:border-red-400 hover:text-white">← All tribes</button><div className="flex flex-col sm:flex-row sm:items-center gap-4 pr-24"><img src={selectedTribeInfo.icon} alt="" className="h-20 w-20 sm:h-28 sm:w-28 object-contain drop-shadow-2xl"/><div><p className="text-xs font-black tracking-[.25em] text-red-300 uppercase">Tribe field dossier</p><h3 className="mt-1 text-3xl sm:text-5xl font-black text-white">{selectedTribeInfo.name}</h3><p className="mt-1 text-sm text-zinc-300">{selectedTribeInfo.subtitle} · {selectedTribeInfo.style}</p></div></div><blockquote className="mt-5 max-w-4xl border-l-4 border-red-500 pl-4 text-lg sm:text-2xl font-black italic text-red-100">{selectedTribeInfo.quote}</blockquote><p className="mt-4 max-w-5xl text-sm sm:text-base leading-relaxed text-zinc-300">{selectedTribeInfo.intro}</p></div>
+                {selectedTribeInfo && <div className="fixed inset-0 z-[85] flex items-start justify-center overflow-y-auto bg-black/85 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={selectedTribeInfo.name + " tribe dossier"} onClick={() => setSelectedGuideTribe(null)}><div className="my-auto w-full max-w-6xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-3xl border border-red-500/40 bg-zinc-950 shadow-[0_20px_80px_rgba(127,29,29,.35)] animate-in fade-in slide-in-from-bottom-3 duration-300" onClick={(e) => e.stopPropagation()}>
+                  <div className="relative border-b border-red-900/50 bg-[radial-gradient(ellipse_at_85%_15%,rgba(220,38,38,.22),transparent_45%),linear-gradient(110deg,#21090d,#09090b_70%)] p-5 sm:p-8"><button type="button" onClick={() => setSelectedGuideTribe(null)} aria-label="Close tribe dossier" className="absolute right-4 top-4 rounded-lg border border-zinc-700 bg-zinc-900/90 px-3 py-2 text-lg font-black text-zinc-300 hover:border-red-400 hover:text-white">✕</button><div className="flex flex-col sm:flex-row sm:items-center gap-4 pr-24"><img src={selectedTribeInfo.icon} alt="" className="h-20 w-20 sm:h-28 sm:w-28 object-contain drop-shadow-2xl"/><div><p className="text-xs font-black tracking-[.25em] text-red-300 uppercase">Tribe field dossier</p><h3 className="mt-1 text-3xl sm:text-5xl font-black text-white">{selectedTribeInfo.name}</h3><p className="mt-1 text-sm text-zinc-300">{selectedTribeInfo.subtitle} · {selectedTribeInfo.style}</p></div></div><blockquote className="mt-5 max-w-4xl border-l-4 border-red-500 pl-4 text-lg sm:text-2xl font-black italic text-red-100">{selectedTribeInfo.quote}</blockquote><p className="mt-4 max-w-5xl text-sm sm:text-base leading-relaxed text-zinc-300">{selectedTribeInfo.intro}</p></div>
                   <div className="grid lg:grid-cols-2 gap-4 p-5 sm:p-7"><article className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h4 className="text-lg font-black text-emerald-300">Strengths</h4><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-300">{selectedTribeInfo.strengths.map((item) => <li key={item}>{item}</li>)}</ul></article><article className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h4 className="text-lg font-black text-red-300">Weaknesses</h4><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-zinc-300">{selectedTribeInfo.weaknesses.map((item) => <li key={item}>{item}</li>)}</ul></article><article className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h4 className="text-lg font-black text-sky-300">Key keywords & mechanics</h4><ul className="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300">{selectedTribeInfo.keywords.map((item) => <li key={item} className="border-b border-zinc-800 pb-2 last:border-0">{item}</li>)}</ul></article><article className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5"><h4 className="text-lg font-black text-amber-300">Common abilities</h4><p className="mt-3 text-sm leading-relaxed text-zinc-300">{selectedTribeInfo.abilities}</p><h4 className="mt-5 text-lg font-black text-amber-200">Overall strategy</h4><p className="mt-2 text-sm leading-relaxed text-zinc-300">{selectedTribeInfo.strategy}</p></article></div>
                   <div className="border-t border-zinc-800 p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black tracking-[.24em] text-red-300 uppercase">Goldex archive</p><h4 className="mt-1 text-2xl sm:text-3xl font-black text-white">Every {selectedTribeInfo.name} card</h4><p className="mt-1 text-sm text-zinc-400">Select any card to inspect its full card face, stats, and rules text.</p></div><span className="rounded-full bg-red-950 px-3 py-1.5 text-xs font-black text-red-200">{selectedTribeCards.length} cards</span></div>
                     {selectedTribeCards.length ? <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">{selectedTribeCards.map((card) => <button key={card.id} type="button" onClick={() => setInspectedCard(card)} className="group rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-left transition-all hover:-translate-y-1 hover:border-red-500/70 hover:shadow-xl hover:shadow-red-950/30"><img src={card.imagePath} alt={card.name} loading="lazy" className="mx-auto aspect-[3/4] w-full rounded-lg object-contain transition-transform duration-300 group-hover:scale-[1.03]"/><p className="mt-2 truncate text-xs font-black text-white">{card.name}</p><p className="mt-1 text-[10px] text-zinc-500">{card.type} · {card.rarity}</p></button>)}</div> : <p className="mt-5 rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-sm text-zinc-400">No cards are currently assigned to this tribe in the Goldex database.</p>}
                   </div>
-                </div>}
+                </div></div>}
               </article>
             </section>
 
@@ -4647,8 +4663,9 @@ export default function App() {
                   </button>
                 )}
               </div>
-
-
+              <button type="button" onClick={() => setSidebarOpen((prev) => !prev)} className="lg:hidden flex items-center justify-center gap-2 rounded-2xl border-2 border-yellow-400 bg-yellow-400 px-4 py-3 text-sm font-black text-zinc-950 touch-manipulation">
+                <Layers className="h-4 w-4" /> {sidebarOpen ? 'Deck open' : 'View deck'}
+              </button>
             </div>
 
             {/* 6 Faction Icon Buttons + "Filter by" Dropdown (Wireframe 3) */}
@@ -4899,10 +4916,11 @@ export default function App() {
             )}
           </main>
 
-          {/* COLLAPSIBLE DECK SIDEBAR (WIREFRAME 3 RIGHT PANEL) */}
+          {/* Responsive deck panel: desktop sidebar or mobile slide-over drawer */}
+          {sidebarOpen && <button aria-label="Close deck panel backdrop" onClick={() => setSidebarOpen(false)} className="lg:hidden fixed inset-0 z-30 bg-black/65" />}
           <aside
-            className={`fixed lg:sticky lg:top-0 lg:bottom-auto lg:h-full inset-y-0 right-0 z-30 bg-zinc-900 border-l-2 border-zinc-800 flex flex-col transition-all duration-300 shadow-2xl ${
-              sidebarOpen ? 'w-80 sm:w-96 translate-x-0' : 'w-0 translate-x-full lg:w-12 lg:translate-x-0'
+            className={`fixed lg:sticky lg:top-0 lg:bottom-auto lg:h-full inset-y-0 right-0 z-40 bg-zinc-900 border-l-2 border-zinc-800 flex flex-col transition-all duration-300 shadow-2xl ${
+              sidebarOpen ? 'w-[min(92vw,24rem)] translate-x-0' : 'w-0 translate-x-full lg:w-12 lg:translate-x-0'
             }`}
           >
             {/* Collapse Toggle Tab (`>`) */}
@@ -4915,7 +4933,11 @@ export default function App() {
             </button>
 
             {sidebarOpen ? (
-              <div className="flex-1 flex flex-col h-full pt-14 lg:pt-3 p-4 pb-24 overflow-hidden">
+              <div className="flex-1 flex flex-col h-full pt-4 lg:pt-3 p-4 pb-24 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 mb-3 lg:hidden">
+                  <span className="text-sm font-black text-white">Current deck</span>
+                  <button type="button" onClick={() => setSidebarOpen(false)} className="rounded-lg bg-zinc-800 px-3 py-2 text-sm font-bold text-white touch-manipulation">Close ✕</button>
+                </div>
                 {/* Top Row: "Go to decks" button & Active Faction Icons */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <button
@@ -5157,21 +5179,12 @@ export default function App() {
               return (
                 <div
                   key={player.id}
-                  style={
-                    isTopRow && flipTopRow
-                      ? { transform: 'rotate(180deg)' }
-                      : undefined
-                  }
-                  className={`border-2 border-zinc-800 p-2 sm:p-3 flex flex-col justify-between relative transition-transform duration-300 min-h-0 ${quadColors[index]}`}
+                  className={`border-2 border-zinc-800 p-2 sm:p-3 flex flex-col justify-between relative transition-transform duration-300 min-h-0 touch-manipulation ${quadColors[index]} ${isTopRow && flipTopRow ? 'md:[transform:rotate(180deg)]' : ''}`}
                 >
                   {/* Top Header: Editable PLAYER X Name */}
-                  <div className="flex items-center justify-center border-b border-zinc-800 pb-2">
-                    <input
-                      type="text"
-                      value={player.name}
-                      onChange={(e) => updatePlayerName(player.id, e.target.value)}
-                      className="bg-transparent text-center font-black text-xl sm:text-2xl tracking-wider uppercase text-zinc-100 focus:text-yellow-400 outline-none w-full max-w-xs"
-                    />
+                  <div className="flex items-center justify-center gap-2 border-b border-zinc-800 pb-2">
+                    <input type="text" value={player.name} onChange={(e) => updatePlayerName(player.id, e.target.value)} className="bg-transparent text-center font-black text-xl sm:text-2xl tracking-wider uppercase text-zinc-100 focus:text-yellow-400 outline-none w-full max-w-xs" />
+                    {matchState.players.length > 2 && <button type="button" onClick={() => setPlayerToRemove(player.id)} aria-label={"Remove " + player.name} title="Remove player" className="shrink-0 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-2 text-xs font-black text-zinc-400 hover:border-red-500 hover:text-red-300 touch-manipulation">✕</button>}
                   </div>
 
                   {/* Middle: Huge `-` | `20` | `+` Life Counter */}
@@ -5214,7 +5227,7 @@ export default function App() {
                       <div className="flex items-center gap-1.5 sm:gap-2 mt-1">
                         <button
                           onClick={() => updatePlayerStat(player.id, 'gold', -1)}
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-sm cursor-pointer"
+                          className="min-w-9 min-h-9 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-base cursor-pointer touch-manipulation"
                         >
                           -
                         </button>
@@ -5223,7 +5236,7 @@ export default function App() {
                         </span>
                         <button
                           onClick={() => updatePlayerStat(player.id, 'gold', 1)}
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-sm cursor-pointer"
+                          className="min-w-9 min-h-9 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-base cursor-pointer touch-manipulation"
                         >
                           +
                         </button>
@@ -5253,7 +5266,7 @@ export default function App() {
                       <div className="flex items-center gap-1.5 sm:gap-2 mt-1">
                         <button
                           onClick={() => updatePlayerStat(player.id, 'hand', -1)}
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-sm cursor-pointer"
+                          className="min-w-9 min-h-9 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-base cursor-pointer touch-manipulation"
                         >
                           -
                         </button>
@@ -5262,7 +5275,7 @@ export default function App() {
                         </span>
                         <button
                           onClick={() => updatePlayerStat(player.id, 'hand', 1)}
-                          className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-sm cursor-pointer"
+                          className="min-w-9 min-h-9 sm:w-7 sm:h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 font-black text-base cursor-pointer touch-manipulation"
                         >
                           +
                         </button>
@@ -5418,6 +5431,19 @@ export default function App() {
       {/* ==================================================================== */}
       {/* MODALS: CARD DETAIL, ADD CARD, SAVED DECKS, SHARE, ADD COUNTER       */}
       {/* ==================================================================== */}
+
+      {playerToRemove !== null && (
+        <div className="fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPlayerToRemove(null)}>
+          <div className="w-full max-w-sm rounded-2xl border-2 border-zinc-700 bg-zinc-900 p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-black text-white">Remove player?</h3>
+            <p className="mt-2 text-sm text-zinc-300">This removes the selected player and their tracked stats and counters from this match. At least two players must remain.</p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button onClick={() => setPlayerToRemove(null)} className="rounded-xl bg-zinc-800 px-4 py-2 text-sm font-bold text-zinc-200">Cancel</button>
+              <button onClick={() => removeMatchPlayer(playerToRemove)} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white">Remove player</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showResetConfirm && (
         <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setShowResetConfirm(false)}>
@@ -5706,6 +5732,23 @@ export default function App() {
                         <div className="h-2 rounded-full bg-zinc-800 overflow-hidden"><div className="h-full rounded-full bg-emerald-400" style={{width: `${(count/max)*100}%`}}/></div>
                       </div>;
                     }) : <p className="text-sm text-zinc-500">No cards yet.</p>}
+                  </div>
+                </section>
+
+                <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5">
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <h2 className="text-lg font-black text-white">Cards per Type</h2>
+                    <span className="text-xs font-black text-zinc-400">{deckTypeBalance.reduce((sum, [, count]) => sum + count, 0)} total</span>
+                  </div>
+                  <div className="space-y-3">
+                    {deckTypeBalance.map(([type, count]) => {
+                      const max = Math.max(1, ...deckTypeBalance.map((entry) => entry[1]));
+                      const colors = { Goon: 'bg-red-400', Tower: 'bg-sky-400', Trick: 'bg-violet-400', Trap: 'bg-amber-400', Trinket: 'bg-emerald-400' };
+                      return <div key={type}>
+                        <div className="flex justify-between text-xs font-bold text-zinc-300 mb-1"><span>{type === 'Goon' ? 'Goons' : type + 's'}</span><span>{count}</span></div>
+                        <div className="h-2 rounded-full bg-zinc-800 overflow-hidden"><div className={`h-full rounded-full ${colors[type]}`} style={{width: `${(count / max) * 100}%`}} /></div>
+                      </div>;
+                    })}
                   </div>
                 </section>
 
