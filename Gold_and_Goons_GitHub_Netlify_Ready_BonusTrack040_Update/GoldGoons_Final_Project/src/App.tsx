@@ -5142,6 +5142,18 @@ export default function App() {
             <span className="text-zinc-400 font-semibold hidden sm:inline">
               Tap <strong>-</strong> or <strong>+</strong> to adjust life, or tap <strong>COUNTERS</strong> for Diamonds, Towers & Traps.
             </span>
+            <div className="flex items-center justify-center gap-2 mx-auto px-2">
+              <div className="bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-1.5 shadow-md flex items-center gap-3">
+                <button onClick={() => advanceTurn(true)} title="Advance Turn & Grant Yield Gold to All Players" className="flex items-center gap-2 font-black text-white">
+                  <span className="text-[9px] font-extrabold uppercase tracking-widest text-emerald-400">Next</span>
+                  <span className="text-lg leading-none">TURN {matchState.turn}</span>
+                </button>
+                <span className="h-5 w-px bg-zinc-700" />
+                <button onClick={() => updateYieldRate(-1)} className="min-w-7 min-h-7 rounded bg-zinc-800 text-xs font-black text-zinc-200 touch-manipulation">−</button>
+                <button onClick={() => setShowTurnModal(true)} className="text-[10px] sm:text-xs font-extrabold text-yellow-300 whitespace-nowrap">Yield ({matchState.yieldRate})</button>
+                <button onClick={() => updateYieldRate(1)} className="min-w-7 min-h-7 rounded bg-zinc-800 text-xs font-black text-zinc-200 touch-manipulation">+</button>
+              </div>
+            </div>
             <div className="flex items-center gap-2 ml-auto">
               <button
                 onClick={() => setFlipTopRow((prev) => !prev)}
@@ -5164,22 +5176,22 @@ export default function App() {
             </div>
           </div>
 
-          {/* 2x2 QUADRANT GRID (WIREFRAME 1) */}
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 md:grid-rows-2 relative min-h-[calc(100vh-150px)] md:h-[calc(100vh-190px)] md:min-h-0">
+          {/* Adaptive player grid; player colors remain tied to their original IDs. */}
+          <div className={`flex-1 grid grid-cols-1 min-h-[calc(100vh-150px)] md:min-h-0 ${matchState.players.length === 3 ? 'md:grid-cols-3 md:grid-rows-1 md:h-[calc(100vh-190px)]' : matchState.players.length === 2 ? 'md:grid-cols-2 md:grid-rows-1 md:h-[calc(100vh-190px)]' : 'md:grid-cols-2 md:grid-rows-2 md:h-[calc(100vh-190px)]'}`}>
             {matchState.players.map((player, index) => {
               const isTopRow = index < 2;
-              const quadColors = [
-                'border-red-500/40 bg-gradient-to-br from-zinc-900 to-red-950/25',
-                'border-blue-500/40 bg-gradient-to-bl from-zinc-900 to-blue-950/25',
-                'border-emerald-500/40 bg-gradient-to-tr from-zinc-900 to-emerald-950/25',
-                'border-yellow-500/40 bg-gradient-to-tl from-zinc-900 to-yellow-950/25',
-              ];
+              const quadColors = {
+                1: 'border-red-500/40 bg-gradient-to-br from-zinc-900 to-red-950/25',
+                2: 'border-blue-500/40 bg-gradient-to-bl from-zinc-900 to-blue-950/25',
+                3: 'border-emerald-500/40 bg-gradient-to-tr from-zinc-900 to-emerald-950/25',
+                4: 'border-yellow-500/40 bg-gradient-to-tl from-zinc-900 to-yellow-950/25',
+              };
               const activeCustomCounters = player.counters.filter((c) => c.value > 0).length;
 
               return (
                 <div
                   key={player.id}
-                  className={`border-2 border-zinc-800 p-2 sm:p-3 flex flex-col justify-between relative transition-transform duration-300 min-h-0 touch-manipulation ${quadColors[index]} ${isTopRow && flipTopRow ? 'md:[transform:rotate(180deg)]' : ''}`}
+                  className={`border-2 border-zinc-800 p-2 sm:p-3 flex flex-col justify-between relative transition-transform duration-300 min-h-0 touch-manipulation ${quadColors[player.id] || 'border-zinc-700 bg-zinc-900'} ${isTopRow && flipTopRow ? 'md:[transform:rotate(180deg)]' : ''}`}
                 >
                   {/* Top Header: Editable PLAYER X Name */}
                   <div className="flex items-center justify-center gap-2 border-b border-zinc-800 pb-2">
@@ -5286,45 +5298,7 @@ export default function App() {
               );
             })}
 
-            {/* CENTER OVERLAPPING TURN & YIELD RATE HUB (WIREFRAME 1) */}
-            <div className="my-4 md:my-0 md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-20 flex flex-col items-center justify-center px-4">
-              <div className="bg-zinc-950 border-[3px] border-white rounded-3xl px-5 py-3 shadow-[0_0_30px_rgba(0,0,0,0.9)] flex flex-col items-center text-center">
-                <button
-                  onClick={() => advanceTurn(true)}
-                  title="Advance Turn & Grant Yield Gold to All Players"
-                  className="group cursor-pointer flex flex-col items-center"
-                >
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 group-hover:underline">
-                    Tap for Next Turn
-                  </span>
-                  <div className="font-black text-2xl sm:text-3xl tracking-tight text-white leading-none my-0.5">
-                    TURN <span className="underline decoration-yellow-400">{matchState.turn}</span>
-                  </div>
-                </button>
-
-                {/* Yield Rate = (2) Row */}
-                <div className="flex items-center gap-1.5 mt-1.5 pt-1.5 border-t border-zinc-800">
-                  <button
-                    onClick={() => updateYieldRate(-1)}
-                    className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-black text-zinc-300 cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <button
-                    onClick={() => setShowTurnModal(true)}
-                    className="text-xs font-extrabold text-yellow-300 hover:text-yellow-200 cursor-pointer"
-                  >
-                    Yield Rate = ({matchState.yieldRate})
-                  </button>
-                  <button
-                    onClick={() => updateYieldRate(1)}
-                    className="w-5 h-5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs font-black text-zinc-300 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
+remove central overlap
           </div>
 
           {/* ================================================================ */}
